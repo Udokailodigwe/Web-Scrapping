@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}New store | Wine Tracker{% endblock %}
+
+{% block content %}
+<h1>New store</h1>
+
+<section class="card">
+<form method="post" action="{% url 'stores:new' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save store</button>
+</form>
+</section>
+
+<p><a href="{% url 'wines:list' %}">Back to wines</a></p>
+{% endblock %}

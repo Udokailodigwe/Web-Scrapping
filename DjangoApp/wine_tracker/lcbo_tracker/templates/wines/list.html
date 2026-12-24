@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Wines | Wine Tracker{% endblock %}
+
+{% block content %}
+<h1>Wines</h1>
+
+<form method="get" action="{% url 'stores:new' %}">
+    <button type="submit">Create Store</button>
+</form>
+
+<section class="card">
+<h2>Add a wine</h2>
+<form method="post" action="{% url 'wines:list' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save wine</button>
+</form>
+</section>
+
+<section class="card">
+<h2>All wines</h2>
+<form id="wine-filter-form" method="get" action="{% url 'wines:list' %}">
+    {% for field in filter_form %}
+        {{ field.label_tag }} {{ field }}
+    {% endfor %}
+    <button type="submit">Filter</button>
+    <a class="button secondary" href="{% url 'wines:list' %}">Clear</a>
+</form>
+
+{% if page_obj %}
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Manufacturer</th>
+            <th>Type</th>
+            <th>Sweetness</th>
+            <th>Vintage</th>
+            <th>Price</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for wine in page_obj %}
+        <tr>
+            <td><a href="{% url 'wines:detail' wine_id=wine.id %}">{{ wine.name }}</a></td>
+            <td>{{ wine.manufacturer }}</td>
+            <td>{{ wine.get_type_display }}</td>
+            <td>{{ wine.get_sweetness_display }}</td>
+            <td>{{ wine.is_vintage|yesno:"Yes,No" }}</td>
+            <td>${{ wine.price }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p>
+    {% if page_obj.has_previous %}
+        <a class="button secondary" href="{% querystring page=page_obj.previous_page_number %}">Previous</a>
+    {% endif %}
+    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    {% if page_obj.has_next %}
+        <a class="button secondary" href="{% querystring page=page_obj.next_page_number %}">Next</a>
+    {% endif %}
+</p>
+{% elif filter_form.active_filters %}
+<p>No wines match your filters.</p>
+{% else %}
+<p>No wines yet.</p>
+{% endif %}
+</section>
+
+<script>
+  (function () {
+    const form = document.getElementById("wine-filter-form");
+    const search = form.querySelector('[name="q"]');
+    let timer;
+
+    search.addEventListener("input", function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { form.requestSubmit(); }, 400);
+    });
+
+    form.querySelectorAll("select").forEach(function (select) {
+      select.addEventListener("change", function () { form.requestSubmit(); });
+    });
+
+    if (search.value) {
+      search.focus();
+      search.setSelectionRange(search.value.length, search.value.length);
+    }
+  })();
+</script>
+{% endblock %}

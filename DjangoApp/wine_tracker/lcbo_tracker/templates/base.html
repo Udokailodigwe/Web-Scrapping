@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Wine Tracker{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'lcbo_tracker/style.css' %}">
+</head>
+<body>
+    <nav>
+        <div class="nav-links">
+            <a href="{% url 'wines:list' %}">Wines</a>
+            <a href="{% url 'stores:new' %}">New Store</a>
+            <a href="{% url 'inventory:maintain' %}">Inventory</a>
+        </div>
+        <div class="brand">
+            <span class="brand-name">UTILIS CONSULTING INC.</span>
+            <span class="brand-product">Wine Tracker</span>
+        </div>
+    </nav>
+    <main>
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="message {{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

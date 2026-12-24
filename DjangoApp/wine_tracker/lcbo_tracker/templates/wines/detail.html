@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{{ wine.name }} | Wine Tracker{% endblock %}
+
+{% block content %}
+<h1>{{ wine.name }}</h1>
+
+<section class="card">
+<table>
+    <tbody>
+        <tr><th>Manufacturer</th><td>{{ wine.manufacturer }}</td></tr>
+        <tr><th>Type</th><td>{{ wine.get_type_display }}</td></tr>
+        <tr><th>Sweetness</th><td>{{ wine.get_sweetness_display }}</td></tr>
+        <tr><th>Vintage</th><td>{{ wine.is_vintage|yesno:"Yes,No" }}</td></tr>
+        <tr><th>Price</th><td>${{ wine.price }}</td></tr>
+    </tbody>
+</table>
+</section>
+
+<section class="card">
+<h2>Store inventory</h2>
+{% if inventories %}
+<table>
+    <thead>
+        <tr>
+            <th>Store</th>
+            <th>Address</th>
+            <th>Quantity</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for inventory in inventories %}
+        <tr>
+            <td>{{ inventory.store.name }}</td>
+            <td>{{ inventory.store.address }}</td>
+            <td>{{ inventory.quantity }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No stores carry this wine yet.</p>
+{% endif %}
+</section>
+
+<p><a href="{% url 'wines:list' %}">Back to wines</a></p>
+{% endblock %}
